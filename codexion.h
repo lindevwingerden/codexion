@@ -6,7 +6,7 @@
 /*   By: lvan-win <lvan-win@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/20 17:45:42 by lvan-win      #+#    #+#                 */
-/*   Updated: 2026/11/28 19:20:20 by anonymous     ########   odam.nl         */
+/*   Updated: 2026/11/30 15:50:54 by anonymous     ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ typedef struct s_coder
 typedef struct s_dongle
 {
 	int				in_use;
-	int				available_at;
+	long			available_at;
 	pthread_mutex_t	lock;
 	pthread_cond_t	cond;
 }	t_dongle;
@@ -69,7 +69,8 @@ t_coder		*init_coders(t_coder *coders, t_args *args);
 int			main(int argc, char **argv); // deze uiteindelijk uit header weghalen?
 
 // coder_routine.c
-void		take_dongle_left(t_coder *coder);
+void		take_dongle(t_coder *coder, char side);
+void		release_dongle(t_coder *coder, char side);
 void		*coder_routine(void * arg);
 
 #endif
