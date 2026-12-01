@@ -130,7 +130,7 @@ int main(int argc, char **argv)
 	dongles = malloc(sizeof(t_dongle) * n);
 	if (!coders | !dongles)
 		return (1);
-	dongles = init_dongles(&args);
+	dongles = init_dongles(dongles, &args);
 	args.dongles = dongles;
 	coders = init_coders(coders, &args);
 	monitor(coders, &args);

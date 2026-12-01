@@ -16,33 +16,39 @@ struct timespec ms_to_timespec(long time)
 {
 	struct timespec	ts;
 
-	ts.tv_sec = dongle->available_at / 1000;
-	ts.tv_nsec = (dongle->available_at % 1000) * 1000000;
+	ts.tv_sec = time / 1000;
+	ts.tv_nsec = (time % 1000) * 1000000;
 	return ts;
 }
 
 int take_dongle(t_coder *coder, char side)
 {
-	t_dongle		*dongle;
-	struct timespec	ts;
+	t_dongle        *dongle;
+    struct timespec ts;
 
 	if (side == 'l')
 		dongle = coder->dongle_left;
 	else
 		dongle = coder->dongle_right;
 	pthread_mutex_lock(&dongle->lock);
-	while ((dongle->in_use || dongle->available_at > get_time) && !should_stop(coder->args))
+	while ((dongle->in_use || dongle->available_at > get_time()) && !should_stop(coder->args))
 	{
 		if (dongle->in_use)
 			pthread_cond_wait(&dongle->cond, &dongle->lock);
 		else
-			pthread_cond_timedwait(&dongle->cond, &dongle->lock, ms_to_timespec(dongle->available_at));
-	}
+        {
+            ts = ms_to_timespec(dongle->available_at);
+			pthread_cond_timedwait(&dongle->cond, &dongle->lock, &ts);//cond_timedwait omdat ie de mutex los laat, usleep doet dat niet
+        }
+    }
 	if (should_stop(coder->args))
-		return 0;
+    {
+		pthread_mutex_unlock(&dongle->lock);
+        return (0);
+    }
 	dongle->in_use = 1;
 	pthread_mutex_unlock(&dongle->lock);
-	return 1;
+	return (1);
 }
 
 void release_dongle(t_coder *coder, char side)
@@ -60,6 +66,31 @@ void release_dongle(t_coder *coder, char side)
 	pthread_mutex_unlock(&dongle->lock);
 }
 
+int take_dongles(t_coder *coder)
+{
+    char    first;
+    char    second;
+
+    if ((coder->number % 2) == 1)
+	{
+		first = 'l';
+		second = 'r';
+	}
+	else
+	{
+		first = 'r';
+		second = 'l';
+	}
+    if (!take_dongle(coder, first))
+        return (0);
+    if (!take_dongle(coder, second))
+    {
+        release_dongle(coder, first);
+        return (0);
+    }
+    return (1);
+}
+
 void *coder_routine(void * arg)
 {
 	t_coder	*coder;
@@ -67,24 +98,14 @@ void *coder_routine(void * arg)
 	coder = (t_coder *)arg;
 	while (!should_stop(coder->args))
 	{
-		if ((coder->number % 2) == 1)
-		{
-			take_dongle(coder, 'l');
-			take_dongle(coder, 'r');
-		}
-		else
-		{
-			take_dongle(coder, 'r');
-			take_dongle(coder, 'l');
-		}
-		compile(coder);
-		coder->last_compile = get_time() - coder->args->start_time;
+		if (!take_dongles(coder))
+            break;
+        coder->last_compile = get_time();
+		compile(coder); // misschien ook met een return value? of zet should_stop in print functie, dat ie de dingen hierna gewoon niet print als ie al moet stoppen
 		release_dongle(coder, 'l');
 		release_dongle(coder, 'r');
 		debug(coder);
 		refactor(coder);
 	}
-	// misschien nog iets om deze coder te laten stoppen?
-	// of gebeurt dat automatisch omdat dit afgelopen is en ze dan joinen?
 	return NULL;
 }
