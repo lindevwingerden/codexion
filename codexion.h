@@ -6,7 +6,7 @@
 /*   By: lvan-win <lvan-win@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/11/20 17:45:42 by lvan-win      #+#    #+#                 */
-/*   Updated: 2026/12/01 17:07:19 by lvan-win      ########   odam.nl         */
+/*   Updated: 2026/12/11 16:53:11 by lvan-win      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,9 +70,12 @@ int			main(int argc, char **argv); // deze uiteindelijk uit header weghalen?
 
 // coder_routine.c
 struct      timespec ms_to_timespec(long time);
-void		take_dongle(t_coder *coder, char side);
+int			take_dongle(t_coder *coder, char side);
 void		release_dongle(t_coder *coder, char side);
 int         take_dongles(t_coder *coder);
+void		compile(t_coder *coder);
+void		debug(t_coder *coder);
+void		refactor(t_coder *coder);
 void		*coder_routine(void * arg);
 
 #endif

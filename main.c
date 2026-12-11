@@ -14,7 +14,7 @@
 
 void	init_mutexes(t_args	*args)
 {
-	pthread_mutex_init(args->stop_lock, NULL);
+	pthread_mutex_init(&args->stop_lock, NULL);
 }
 
 void	destroy_mutexes(t_args *args)
@@ -22,13 +22,14 @@ void	destroy_mutexes(t_args *args)
 	int	i;
 	int	n;
 	
-	pthread_mutex_destroy(args->stop_lock);
+	pthread_mutex_destroy(&args->stop_lock);
 	i = 0;
 	n = args->number_of_coders;
 	while (i < n)
 	{
-		pthread_mutex_destroy(args->dongles[i].lock);
-		pthread_cond_destroy(args->dongles[i].cond);
+		pthread_mutex_destroy(&args->dongles[i].lock);
+		pthread_cond_destroy(&args->dongles[i].cond);
+        i++;
 	}
 }
 
@@ -84,8 +85,8 @@ t_dongle *init_dongles(t_dongle *dongles, t_args *args)
 	{
 		dongles[i].in_use = 0;
 		dongles[i].available_at = args->start_time;
-		pthread_mutex_init(dongles[i].lock, NULL);
-		pthread_cond_init(dongles[i].cond, NULL);
+		pthread_mutex_init(&dongles[i].lock, NULL);
+		pthread_cond_init(&dongles[i].cond, NULL);
 	}
 	return dongles;
 }

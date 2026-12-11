@@ -29,7 +29,7 @@ int take_dongle(t_coder *coder, char side)
 	if (side == 'l')
 		dongle = coder->dongle_left;
 	else
-		dongle = coder->dongle_right;
+		dongle = coder->dongle_right; // om korter te maken, deze eerste 4 regels kunnen in take_dongles en dan pointer naar dongle doorgeven aan deze
 	pthread_mutex_lock(&dongle->lock);
 	while ((dongle->in_use || dongle->available_at > get_time()) && !should_stop(coder->args))
 	{
@@ -91,6 +91,30 @@ int take_dongles(t_coder *coder)
     return (1);
 }
 
+void compile(t_coder *coder)
+{
+    int compile_time;
+
+    compile_time = coder->args->time_to_compile * 1000;
+    usleep(compile_time);
+}
+
+void debug(t_coder *coder)
+{
+    int debug_time;
+
+    debug_time = coder->args->time_to_debug * 1000;
+    usleep(debug_time);
+}
+
+void refactor(t_coder *coder)
+{
+    int refactor_time;
+
+    refactor_time = coder->args->time_to_refactor * 1000;
+    usleep(refactor_time);
+}
+
 void *coder_routine(void * arg)
 {
 	t_coder	*coder;
@@ -107,5 +131,5 @@ void *coder_routine(void * arg)
 		debug(coder);
 		refactor(coder);
 	}
-	return NULL;
+	return (NULL);
 }
